@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lucky Juice Claw (prototype)</title>
+<meta name="description" content="Chop the fruit, grab it all, grow your juice farm.">
+<link rel="icon" href="assets/ico_claw.png">
+<meta property="og:title" content="Lucky Juice Claw">
+<meta property="og:description" content="Chop the fruit, grab it all, grow your juice farm.">
+<meta property="og:image" content="https://chrisli328.github.io/lucky-juice-claw/video/poster.jpg">
+<meta property="og:url" content="https://chrisli328.github.io/lucky-juice-claw/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  html, body { margin: 0; height: 100%; background: #2f5f22; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #app { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden;
+    transform: translate(-50%, -50%); transform-origin: center center; background: #6cbf3c;
+    font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 800; color: #fff; }
+  #cv { position: absolute; left: 0; top: 0; width: 390px; height: 844px; touch-action: none; }
+  img { -webkit-user-drag: none; display: block; pointer-events: none; }
+  .ol { text-shadow: 0 2px 0 #2a1608, 2px 0 0 #2a1608, -2px 0 0 #2a1608, 0 -2px 0 #2a1608,
+    1.5px 1.5px 0 #2a1608, -1.5px 1.5px 0 #2a1608, 1.5px -1.5px 0 #2a1608, -1.5px -1.5px 0 #2a1608; }
+  .ols { text-shadow: 0 1px 0 #2a1608, 1px 0 0 #2a1608, -1px 0 0 #2a1608, 0 -1px 0 #2a1608, 1px 1px 0 #2a1608, -1px 1px 0 #2a1608; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: none; }
+  @keyframes bump { 50% { transform: scale(1.12); } }
+  @keyframes hop { 50% { transform: translateY(-4px); } }
+  @keyframes punch { 0% { transform: scale(1); } 30% { transform: scale(1.5); color: #ffe14d; } 100% { transform: scale(1); } }
+
+  /* top bar: coins (and real income), drops, claw tickets, settings */
+  #top { position: absolute; left: 0; top: 0; width: 390px; height: 42px; background: linear-gradient(#3f7a26, #356a1f); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+  .pill { position: absolute; top: 6px; height: 30px; border-radius: 15px; background: rgba(16, 36, 8, .55); display: flex; align-items: center;
+    gap: 3px; padding: 0 8px 0 0; font-size: 17px; box-sizing: border-box; overflow: hidden; }
+  .pill img { width: 30px; height: 30px; object-fit: contain; margin-left: -3px; flex: none; }
+  .pill.bump { animation: bump .25s ease-out; }
+  #coinPill { left: 6px; width: 158px; }
+  #rate { font-size: 11px; color: #fffbe0; margin-left: auto; white-space: nowrap; }
+  #rate.full { color: #ffc96b; }
+  #rate.punch { animation: punch .7s ease-out; }
+  #dropPill { left: 168px; width: 72px; }
+  #dropPill img { width: 22px; height: 26px; margin-left: 4px; }
+  #tixPill { left: 244px; width: 94px; }
+  #tixBar { position: absolute; left: 30px; right: 10px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .18); }
+  #tixFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: #b8ff6a; }
+  #gear { position: absolute; right: 6px; top: 3px; width: 36px; height: 36px; }
+  #gear img { width: 36px; height: 36px; }
+
+  /* orchard level and harvest bar */
+  #harvest { position: absolute; left: 6px; top: 46px; width: 378px; height: 26px; border-radius: 13px; background: #fffdf2;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .3); color: #4a2c0c; }
+  #lvTag { position: absolute; left: 0; top: -2px; height: 30px; width: 78px; border-radius: 15px; background: #e8731c; color: #fff;
+    font-size: 14px; line-height: 30px; text-align: center; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); }
+  #lvTag.punch { animation: bump .5s ease-out; }
+  #hvBar { position: absolute; left: 84px; top: 5px; width: 196px; height: 16px; border-radius: 8px; background: #d9d6c4; overflow: hidden; }
+  #hvFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #7cc243; }
+  #hvText { position: absolute; left: 84px; top: 5px; width: 196px; text-align: center; font-size: 11px; line-height: 16px; color: #fff; }
+  #hvRw { position: absolute; left: 286px; top: 0; width: 88px; height: 26px; display: flex; align-items: center; justify-content: center; gap: 2px;
+    font-size: 12px; white-space: nowrap; }
+  #hvRw img { width: 15px; height: 15px; display: inline-block; }
+  #harvest.done { animation: bumpS .4s ease-out; } /* round 8: a 1.12 bump pushed the row past the screen edges */
+  @keyframes bumpS { 50% { transform: scale(1.03); } }
+  #hvNext { display: none; }
+
+  /* box labels (drawn over the box frame) */
+  #boxPill { position: absolute; right: 96px; top: 432px; height: 18px; border-radius: 9px; padding: 0 7px; font-size: 11px; line-height: 18px;
+    background: rgba(0, 0, 0, .5); white-space: nowrap; pointer-events: none; }
+  #boxPill.full, #boxPill.near { pointer-events: auto; cursor: pointer; }
+  #boxPill.full { background: rgba(190, 40, 30, .92); }
+  #boxPill.near { background: rgba(200, 120, 20, .92); }
+
+  /* seed bag: 6 slots under the box */
+  #bag { position: absolute; left: 6px; top: 638px; width: 378px; height: 46px; border-radius: 12px; background: rgba(60, 34, 12, .82);
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, .35); }
+  #bagLb { position: absolute; left: 8px; top: -9px; font-size: 10px; color: #fff7c2; }
+  .slot { position: absolute; top: 4px; width: 56px; height: 38px; border-radius: 9px; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .15); box-sizing: border-box; }
+  .slot img { position: absolute; left: 50%; top: 1px; width: 32px; height: 32px; object-fit: contain; transform: translateX(-50%); }
+  .slot .sl { position: absolute; right: 2px; bottom: 0; font-size: 10px; line-height: 12px; }
+  .slot.r0 { border-color: #e8e8e8; } .slot.r1 { border-color: #7fc4ff; } .slot.r2 { border-color: #d68cff; } .slot.r3 { border-color: #ffd84a; background: rgba(255, 216, 74, .25); }
+  .slot.sel { box-shadow: 0 0 0 3px #ffe14d; background: rgba(255, 225, 77, .3); }
+  .slot.new { animation: bump .5s ease-out 2; }
+  #bag.pick .slot.full { animation: hop .7s ease-in-out infinite; }
+  #bag.pick { box-shadow: 0 0 0 3px #ffe14d; }
+
+  /* dock: Auto, GRAB, x2, then the tabs */
+  .round { position: absolute; top: 690px; width: 56px; height: 58px; }
+  .round img { position: absolute; left: 0; top: 0; width: 56px; height: 58px; }
+  .round span { position: absolute; left: 0; top: 18px; width: 56px; text-align: center; font-size: 16px; color: #2b4bd6; text-shadow: none; }
+  .round.on img { filter: hue-rotate(-110deg) saturate(3) brightness(1.05); }
+  .round.on span { color: #1e7a12; font-size: 15px; }
+  .round.on::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid #b8ff5a; animation: ring 1.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes ring { 0%, 100% { opacity: .35; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+  #autoBtn { left: 20px; }
+  #fastBtn { left: 314px; }
+  #autoBtn::before, #fastBtn::before { content: ''; position: absolute; top: -6px; bottom: -4px; }
+  #autoBtn::before { left: -20px; right: -10px; }
+  #fastBtn::before { left: -10px; right: -20px; }
+  #grabBtn { position: absolute; left: 100px; top: 688px; width: 190px; height: 60px; }
+  #grabBtn .bg { position: absolute; left: 0; top: 0; width: 190px; height: 60px; }
+  #grabBtn .ic { position: absolute; left: 14px; top: 9px; width: 40px; height: 40px; }
+  #grabBtn .lb { position: absolute; left: 54px; top: 11px; width: 126px; text-align: center; font-size: 26px; line-height: 28px; }
+  #grabBtn .sub { position: absolute; left: 54px; top: 38px; width: 126px; text-align: center; font-size: 10px; line-height: 12px; }
+  #grabBtn.off .bg { filter: grayscale(1) brightness(1.05); }
+  #grabBtn:active { transform: scale(.97); }
+
+  .tab { position: absolute; top: 758px; width: 88px; height: 80px; }
+  .tab .bg { position: absolute; left: 0; top: 0; width: 88px; height: 80px; }
+  .tab .ic { position: absolute; left: 22px; top: 6px; width: 44px; height: 44px; object-fit: contain; }
+  .tab .lb { position: absolute; left: 0; bottom: 6px; width: 88px; text-align: center; font-size: 14px; color: #5a3a10; text-shadow: none; }
+  .tab .lv { position: absolute; right: 6px; top: 4px; padding: 0 5px; height: 16px; border-radius: 8px; background: #3a6ad6; font-size: 11px; line-height: 16px; }
+  .tab .lv:empty { display: none; }
+  .tab .badge { position: absolute; left: -2px; top: -10px; width: 22px; height: 26px; display: none; animation: hop .8s ease-in-out infinite; }
+  .tab.can .badge { display: block; }
+  .tab.on .bg { filter: brightness(1.15) sepia(.4) hue-rotate(20deg); }
+  .tab.on { transform: translateY(-4px); }
+  #tabSaw { left: 6px; } #tabClaw { left: 100px; } #tabSeeds { left: 196px; } #tabOrch { left: 290px; }
+
+  /* toast and banner never take a tap */
+  #toast { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); max-width: 350px; padding: 6px 12px; border-radius: 12px;
+    background: rgba(20, 20, 20, .84); font-size: 13px; line-height: 17px; text-align: center; opacity: 0; transition: opacity .15s; pointer-events: none; width: max-content; z-index: 11; white-space: pre-line; }
+  #toast.on { opacity: 1; }
+  #banner { position: absolute; left: 0; width: 390px; top: 470px; text-align: center; font-size: 30px; color: #ffe14d; opacity: 0; pointer-events: none; z-index: 4; } /* under the tab sheets (5) now that it sits over the box */
+  #banner small { display: block; font-size: 16px; color: #fff; }
+  /* round 8: banners sit over the box, so the trees you are told to tap next stay clear */
+
+  /* sheets: slide up from the bottom; the tab row stays under the tab sheets */
+  #mask { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: none; z-index: 9; }
+  #mask.on { display: block; }
+  .sheet { position: absolute; left: 0; width: 390px; bottom: 90px; box-sizing: border-box; background: #fff6df; border: 4px solid #8a5a22; border-bottom: 0;
+    border-radius: 18px 18px 0 0; color: #4a2c0c; display: none; text-shadow: none; box-shadow: 0 -3px 0 rgba(0, 0, 0, .2); z-index: 5; padding-bottom: 8px; }
+  .sheet.on { display: block; animation: up .14s ease-out; }
+  @keyframes up { from { transform: translateY(14px); opacity: .5; } to { transform: none; opacity: 1; } }
+  .sheet.low { bottom: 0; padding-bottom: 12px; }
+  .sheet.modal { bottom: 0; z-index: 10; padding-bottom: 16px; }
+  .sheet .hd { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 50px 0 12px; font-size: 19px; color: #fff; }
+  .sheet .hd img { width: 30px; height: 30px; object-fit: contain; }
+  .sheet .hd .sub { margin-left: auto; font-size: 14px; color: #4a2c0c; text-shadow: none; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .sheet .hd .sub img { width: 18px; height: 20px; }
+  .sheet .x { position: absolute; right: 0; top: 0; width: 44px; height: 42px; font-size: 22px; color: #8a5a22; }
+  .note { text-align: center; font-size: 12px; line-height: 15px; color: #8a6a3a; margin: 6px 14px 0; white-space: pre-line; }
+
+  .gbtn, .ybtn, .bbtn, .obtn { position: relative; height: 46px; min-width: 80px; padding: 0 10px; border-radius: 12px; font-size: 15px; color: #fff;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 2px 0 rgba(0, 0, 0, .25); line-height: 16px; }
+  .gbtn { background: #4fae2a; } .ybtn { background: #9a8a70; } .bbtn { background: #2f7ad8; } .obtn { background: #e8731c; }
+  .gbtn.off, .bbtn.off, .obtn.off { filter: grayscale(1) brightness(1.1); }
+  .gbtn small, .bbtn small, .obtn small, .ybtn small { display: block; font-size: 12px; }
+  .coinI { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
+
+  /* the plot / seed sheet: covers the dock, never the bag */
+  #pick { height: 156px; }
+  #pkIcon { position: absolute; left: 10px; top: 8px; width: 58px; height: 58px; object-fit: contain; }
+  #pkLv { position: absolute; left: 10px; top: 64px; width: 58px; text-align: center; font-size: 12px; color: #fff; }
+  #pkTitle { position: absolute; left: 76px; top: 8px; right: 50px; font-size: 18px; line-height: 22px; white-space: nowrap; }
+  #pkTag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; line-height: 18px; vertical-align: 2px; color: #fff; background: #8a6a3a; }
+  #pkTag.r1 { background: #4f9a2a; } #pkTag.r2 { background: #d08a10; }
+  #pkLine { position: absolute; left: 76px; top: 32px; right: 10px; font-size: 13px; line-height: 16px; color: #6a4a1a; white-space: pre-line; }
+  #pkLine b { color: #1f7a12; }
+  #pkBtns { position: absolute; left: 76px; right: 8px; top: 84px; display: flex; gap: 6px; }
+  #pkBtns button { flex: 1; min-width: 0; padding: 0 4px; }
+
+  .crow { display: flex; align-items: center; height: 46px; margin: 0 10px; border-bottom: 2px dashed #e5d3ad; cursor: pointer; }
+  .crow:last-child { border-bottom: 0; }
+  .crow .ci { width: 34px; height: 34px; object-fit: contain; margin-right: 8px; }
+  .crow .ct { flex: 1; font-size: 15px; line-height: 17px; }
+  .crow .ct small { display: block; font-size: 12px; color: #7a5a2a; }
+  .crow .ct small b { color: #1f7a12; }
+  .crow .cb { min-width: 84px; height: 38px; font-size: 15px; }
+  .crow .cb img { width: 14px; height: 16px; display: inline-block; vertical-align: -3px; }
+
+  .mrow { display: flex; align-items: center; height: 34px; margin: 0 18px; border-bottom: 2px dashed #e5d3ad; font-size: 15px; }
+  .mrow img { width: 26px; height: 26px; object-fit: contain; margin-right: 8px; }
+  .mrow .nm { width: 74px; } .mrow .cur { width: 60px; text-align: right; } .mrow .to { width: 30px; text-align: center; color: #b49a6a; }
+  .mrow .nx { width: 60px; text-align: right; color: #1f7a12; } .mrow .ar { width: 16px; height: 19px; margin-left: 6px; }
+  .orow { display: flex; justify-content: space-between; align-items: center; min-height: 30px; margin: 0 16px; border-bottom: 2px dashed #e5d3ad; font-size: 14px; }
+  .orow b { color: #1f7a12; } .orow .dim { color: #a08a64; } .orow.done span { color: #1f7a12; }
+  .sheet .act { display: block; margin: 8px auto 0; min-width: 210px; }
+  #setS { height: 640px; overflow-y: auto; }
+  #setS .srow { display: flex; align-items: center; justify-content: space-between; margin: 0 16px; height: 34px; border-bottom: 2px dashed #e5d3ad; font-size: 13px; }
+  #setS input[type=number] { width: 70px; font: inherit; font-size: 14px; text-align: right; border: 2px solid #c9a76a; border-radius: 8px; padding: 2px 6px; color: #4a2c0c; background: #fff; }
+  #setS .rr input { width: 36px; margin-left: 3px; }
+  #setS .rr span { white-space: nowrap; }
+  #setS .btns { display: flex; justify-content: center; gap: 10px; margin: 12px 0 4px; }
+  #offBig { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 38px; color: #1f7a12; margin: 0; }
+  #offBig img { width: 40px; height: 40px; }
+  #offSub { text-align: center; font-size: 13px; line-height: 17px; color: #4a2c0c; margin: 0 18px 4px; }
+  #offNote.capped { color: #2f7a1f; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" width="780" height="1688"></canvas>
+
+  <div id="top">
+    <div id="coinPill" class="pill ol"><img src="assets/coin.png" alt=""><span id="coins">0</span><span id="rate" class="ols">+0/s</span></div>
+    <div id="dropPill" class="pill ol"><img src="assets/ico_drop.png" alt=""><span id="drops">0</span></div>
+    <div id="tixPill" class="pill ol"><img src="assets/ico_claw.png" alt=""><span id="tix">10/10</span><div id="tixBar"><div id="tixFill"></div></div></div>
+    <button id="gear" aria-label="Settings"><img src="assets/gear.png" alt=""></button>
+  </div>
+  <div id="harvest"><div id="lvTag" class="ols">Lv 1</div><div id="hvBar"><div id="hvFill"></div></div><div id="hvText" class="ols">0/60 fruit</div>
+    <div id="hvRw"><span id="hvTo">Lv 2</span><img src="assets/coin.png" alt=""><span id="hvRwN">300</span></div></div>
+  <div id="hvNext" class="ols"></div>
+
+  <div id="boxPill" class="ols">Box 0/40</div>
+
+  <div id="bag"><div id="bagLb" class="ols">Seed bag</div></div>
+
+  <button id="autoBtn" class="round"><img src="assets/btn_round.png" alt=""><span id="autoLb">Auto</span></button>
+  <button id="grabBtn" class="ol"><img class="bg" src="assets/btn_green.png" alt=""><img class="ic" src="assets/ico_claw.png" alt="">
+    <div class="lb">GRAB</div><div class="sub" id="grabSub">hold, drag, let go</div></button>
+  <button id="fastBtn" class="round"><img src="assets/btn_round.png" alt=""><span id="fastLb">x2</span></button>
+
+  <button id="tabSaw" class="tab ol" data-s="sawS"><img class="bg" src="assets/btn_square.png" alt=""><img class="ic" src="assets/saw.png" alt=""><div class="lb">Saw</div><div class="lv" id="sawLvT"></div><img class="badge" src="assets/arrow_up.png" alt=""></button>
+  <button id="tabClaw" class="tab ol" data-s="clawS"><img class="bg" src="assets/btn_square.png" alt=""><img class="ic" src="assets/ico_claw.png" alt=""><div class="lb">Claw</div><div class="lv" id="clawLvT"></div><img class="badge" src="assets/arrow_up.png" alt=""></button>
+  <button id="tabSeeds" class="tab ol" data-s="machS"><img class="bg" src="assets/btn_square.png" alt=""><img class="ic" src="assets/gacha.png" alt=""><div class="lb">Seeds</div><div class="lv" id="machLvT"></div><img class="badge" src="assets/arrow_up.png" alt=""></button>
+  <button id="tabOrch" class="tab ol" data-s="orchS"><img class="bg" src="assets/btn_square.png" alt=""><img class="ic" src="assets/t_apple.png" alt=""><div class="lb">Orchard</div><div class="lv" id="orchLvT"></div><img class="badge" src="assets/arrow_up.png" alt=""></button>
+
+  <div id="banner" class="ol"></div>
+  <div id="toast"></div>
+  <div id="mask"></div>
+
+  <div id="pick" class="sheet low">
+    <button class="x" id="pickX">✕</button>
+    <img id="pkIcon" src="assets/r_apple.png" alt=""><div id="pkLv" class="ols"></div>
+    <div id="pkTitle"><span id="pkName"></span><span id="pkTag"></span></div>
+    <div id="pkLine"></div>
+    <div id="pkBtns"></div>
+  </div>
+
+  <div id="sawS" class="sheet">
+    <button class="x" data-close>✕</button>
+    <div class="hd ol"><img src="assets/saw.png" alt=""><span id="sawHd">Saw Lv 1</span><span class="sub"><img class="coinI" src="assets/coin.png" alt=""><span id="sawCoins">0</span></span></div>
+    <div id="sawRows"></div>
+    <div class="note">The saw arm cuts every ripe tree it passes, in all three rings. Paid with coins.</div>
+  </div>
+
+  <div id="clawS" class="sheet">
+    <button class="x" data-close>✕</button>
+    <div class="hd ol"><img src="assets/ico_claw.png" alt=""><span id="clawHd">Claw Lv 1</span><span class="sub"><img src="assets/ico_drop.png" alt=""><span id="clawDrops">0</span> drops</span></div>
+    <div id="clawRows"></div>
+    <div class="note">Drops come from Harvest rewards and from seeds juiced in a full bag.</div>
+  </div>
+
+  <div id="machS" class="sheet">
+    <button class="x" data-close>✕</button>
+    <div class="hd ol"><img src="assets/gacha.png" alt=""><span>Seed Machine</span><span class="sub" id="machLv">Lv 1</span></div>
+    <div id="machRows"></div>
+    <div class="note" id="machNote"></div>
+    <button class="gbtn ol act" id="machBuy">Upgrade</button>
+  </div>
+
+  <div id="orchS" class="sheet">
+    <button class="x" data-close>✕</button>
+    <div class="hd ol"><img src="assets/t_apple.png" alt=""><span id="orchHd">Orchard Lv 1</span><span class="sub" id="orchSub"></span></div>
+    <div id="orchRows"></div>
+    <div id="rebBox"></div>
+    <button class="obtn ol act" id="rebGo">Rebirth</button>
+  </div>
+
+  <div id="setS" class="sheet modal">
+    <button class="x" data-close>✕</button>
+    <div class="hd ol"><img src="assets/gear.png" alt=""><span>Prototype settings</span></div>
+    <div class="note">Numbers that are not decided yet. Changes apply right away and are saved.</div>
+    <div id="setRows"></div>
+    <div class="btns"><button class="gbtn ol" id="setAway">Away 1 hour</button><button class="ybtn ol" id="setReset">Reset game</button></div>
+    <div class="note">Away 1 hour: plays the offline rules as if the game was closed for an hour.</div>
+  </div>
+
+  <div id="offS" class="sheet modal">
+    <div class="hd ol"><span>Welcome back!</span></div>
+    <div id="offBig"></div>
+    <div id="offSub"></div>
+    <div id="offRows"></div>
+    <div class="note" id="offNote"></div>
+    <button class="gbtn ol act" id="offClaim">Collect</button>
+  </div>
+</div>
+<script src="core.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
